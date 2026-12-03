@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck src/build.sh install.sh uninstall.sh tests/validate.sh
+
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build bundles
+        run: ./src/build.sh
+
+      - name: Validate bundles
+        run: ./tests/validate.sh
+
+      - name: Real conversion round-trip
+        run: |
+          set -e
+          mkdir -p /tmp/qc && cd /tmp/qc
+          # Make a source image with sips itself, then convert it around.
+          /usr/bin/sips -s format png --resampleWidth 64 \
+            /System/Library/CoreServices/DefaultDesktop.heic --out sample.png
+          "$GITHUB_WORKSPACE/build/quickconvert" jpeg sample.png
+          test -f sample.jpg
+          "$GITHUB_WORKSPACE/build/quickconvert" tiff sample.jpg
+          test -f sample.tiff
+          # Must never overwrite: a second run makes sample-1.jpg
+          "$GITHUB_WORKSPACE/build/quickconvert" jpeg sample.png
+          test -f sample-1.jpg
+          echo "round-trip OK"
+          ls -la

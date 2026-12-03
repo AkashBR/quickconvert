@@ -36,7 +36,7 @@ for wf in "$ROOT"/build/*.workflow; do
     fi
   fi
 
-  rm -rf "$SERVICES/$name"
+  rm -rf "${SERVICES:?}/${name:?}"
   cp -R "$wf" "$SERVICES/$name"
   echo "  installed  $label"
   installed=$((installed+1))

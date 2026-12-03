@@ -15,7 +15,7 @@ uuid() {
   if command -v uuidgen >/dev/null 2>&1; then
     uuidgen
   else
-    cat /proc/sys/kernel/random/uuid | tr 'a-f' 'A-F'
+    tr 'a-f' 'A-F' < /proc/sys/kernel/random/uuid
   fi
 }
 
@@ -290,6 +290,9 @@ WFLOW
 done < "$CONF"
 
 # ---- command-line tool ---------------------------------------------------
+# The single-quoted strings below are emitted as literal shell source for the
+# generated CLI. They are meant NOT to expand here.
+# shellcheck disable=SC2016
 {
   echo '#!/bin/zsh'
   echo '# quickconvert - convert images from the command line.'
